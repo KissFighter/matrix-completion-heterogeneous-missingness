@@ -1,0 +1,2 @@
+"training_status","r","k","eta","max_iter","tol","grad_threshold","initial_loss","final_loss","total_iterations","final_grad_X_norm","final_grad_Y_norm","convergence_reason"
+"COMPLETED - Training converged",3,3,1e-04,5e+06,0.1,1,70346352.3272289,38082.5779522721,13857,0.99991530426236,0.95810160073397,"gradient_threshold"

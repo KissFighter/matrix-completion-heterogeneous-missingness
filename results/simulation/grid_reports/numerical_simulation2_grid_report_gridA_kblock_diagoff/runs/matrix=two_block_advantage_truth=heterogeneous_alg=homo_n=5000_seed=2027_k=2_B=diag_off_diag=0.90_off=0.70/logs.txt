@@ -1,0 +1,12 @@
+algorithm=homo
+n=5000 r=2 max_iter=250 eta=1.000e-04
+iter=1 loss=2.627702e+06 grad=3.717928e+05 eta=5.000e-05 rel_improve=1.223e-01
+iter=50 loss=3.038436e+05 grad=3.426570e+04 eta=5.000e-05 rel_improve=1.591e-01
+iter=100 loss=4.260256e+00 grad=1.408028e+02 eta=5.000e-05 rel_improve=1.811e-01
+iter=150 loss=1.999193e-01 grad=7.669616e-01 eta=5.000e-05 rel_improve=2.796e-05
+status=converged
+iterations=166
+elapsed_seconds=66.660000
+full_rmse=0.000100
+missing_rmse=0.000100
+low_prob_rmse=0.000100

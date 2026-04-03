@@ -1,0 +1,23 @@
+\begin{frame}{Simulation Design}
+\small
+\begin{itemize}
+\item Matrix case: two-block advantage with $s_i \in \{+1,-1\}$ and $X=[\mathbf{1}, s]$.
+\item Truth matrix: $M^*=X\,\mathrm{diag}(0.25, -2.25)\,X^\top + E$, with $E_{ij}\sim N(0, 1.0e-04)$.
+\item Homogeneous mask: $P_{ij}=0.50$. Heterogeneous mask: $P_{ij}=0.90$ within block and $P_{ij}=0.10$ off block.
+\item Baselines: homogeneous GD uses $L=\frac{1}{2p}\|A\odot(\hat M-Y)\|_F^2$; heterogeneous GD uses oracle $P$ and $L=\frac12\|(P^{-1/2})\odot A\odot(\hat M-Y)\|_F^2$.
+\item Large-$n$ evaluation uses Monte Carlo RMSE with 100/100/100 samples for full/missing/low-prob entries.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Results Table}
+\small
+\textbf{Target slice:} $n=320$, heterogeneous missingness, matrix case = two\_block\_advantage.\\
+\begin{tabular}{lccc}
+Algorithm & Full RMSE & Missing RMSE & Low-prob RMSE \\
+\hline
+homo & 1.5585 & 2.0218 & 2.0828 \\
+hetero\_oracleP & 1.2285 & 1.6401 & 1.6142 \\
+\end{tabular}
+\vspace{0.5em}
+\footnotesize Table reports Monte Carlo RMSE from one run.
+\end{frame}

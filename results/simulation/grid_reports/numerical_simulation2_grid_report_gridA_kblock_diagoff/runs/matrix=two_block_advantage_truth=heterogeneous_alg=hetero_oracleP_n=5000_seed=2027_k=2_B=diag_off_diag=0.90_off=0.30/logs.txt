@@ -1,0 +1,14 @@
+algorithm=hetero_oracleP
+n=5000 r=2 max_iter=250 eta=1.000e-04
+iter=1 loss=2.541231e+06 grad=2.381002e+05 eta=1.000e-04 rel_improve=6.841e-01
+iter=50 loss=8.369765e+05 grad=3.510606e+02 eta=1.000e-04 rel_improve=2.274e-05
+iter=100 loss=8.352510e+05 grad=1.239638e+03 eta=1.000e-04 rel_improve=2.940e-04
+iter=150 loss=2.820425e+04 grad=7.947545e+03 eta=1.000e-04 rel_improve=2.473e-01
+iter=200 loss=4.638002e-01 grad=2.105592e+01 eta=1.000e-04 rel_improve=6.654e-02
+iter=250 loss=1.248354e-01 grad=2.443970e-01 eta=1.000e-04 rel_improve=8.989e-06
+status=max_iter
+iterations=250
+elapsed_seconds=145.615000
+full_rmse=0.000100
+missing_rmse=0.000100
+low_prob_rmse=0.000100

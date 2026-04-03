@@ -1,0 +1,14 @@
+algorithm=homo
+n=500 r=2 max_iter=250 eta=1.000e-04
+iter=1 loss=3.937824e+04 grad=8.702226e+03 eta=1.000e-04 rel_improve=1.430e-01
+iter=50 loss=1.298905e+04 grad=8.737531e+02 eta=1.000e-04 rel_improve=5.777e-03
+iter=100 loss=1.147544e+04 grad=3.100448e+02 eta=1.000e-04 rel_improve=8.290e-04
+iter=150 loss=1.126288e+04 grad=1.289958e+02 eta=1.000e-04 rel_improve=1.467e-04
+iter=200 loss=1.120018e+04 grad=1.214381e+02 eta=1.000e-04 rel_improve=1.324e-04
+iter=250 loss=1.102927e+04 grad=2.586469e+02 eta=1.000e-04 rel_improve=6.112e-04
+status=max_iter
+iterations=250
+elapsed_seconds=0.992000
+full_rmse=0.252863
+missing_rmse=0.282547
+low_prob_rmse=0.298162

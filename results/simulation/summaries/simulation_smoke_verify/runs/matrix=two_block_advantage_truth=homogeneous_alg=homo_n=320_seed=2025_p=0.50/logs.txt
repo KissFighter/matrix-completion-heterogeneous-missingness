@@ -1,0 +1,10 @@
+algorithm=homo
+n=320 r=2 max_iter=2 eta=1.000e-04
+iter=1 loss=2.046146e+04 grad=6.498590e+03 eta=1.000e-04 rel_improve=1.653e-01
+iter=2 loss=1.706200e+04 grad=5.961872e+03 eta=1.000e-04 rel_improve=1.661e-01
+status=max_iter
+iterations=2
+elapsed_seconds=0.005000
+full_rmse=0.563998
+missing_rmse=0.598370
+low_prob_rmse=NA

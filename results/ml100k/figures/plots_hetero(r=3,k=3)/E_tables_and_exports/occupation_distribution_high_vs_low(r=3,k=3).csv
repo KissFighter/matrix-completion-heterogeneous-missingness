@@ -1,0 +1,13 @@
+"rating_group","occupation_grouped","count","proportion"
+"Low-rating users","educator",3,0.0483870967741935
+"Low-rating users","engineer",3,0.0483870967741935
+"Low-rating users","other",6,0.0967741935483871
+"Low-rating users","Other occupations",29,0.467741935483871
+"Low-rating users","programmer",6,0.0967741935483871
+"Low-rating users","student",15,0.241935483870968
+"High-rating users","educator",6,0.0967741935483871
+"High-rating users","engineer",7,0.112903225806452
+"High-rating users","other",5,0.0806451612903226
+"High-rating users","Other occupations",22,0.354838709677419
+"High-rating users","programmer",7,0.112903225806452
+"High-rating users","student",15,0.241935483870968

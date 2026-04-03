@@ -1,0 +1,29 @@
+Examples of High-Rating Movies
+--------------------------------
+Schindler's List (1993)
+Shawshank Redemption, The (1994)
+Wrong Trousers, The (1993)
+Usual Suspects, The (1995)
+Casablanca (1942)
+Godfather, The (1972)
+Star Wars (1977)
+Rear Window (1954)
+Good Will Hunting (1997)
+Henry V (1989)
+Silence of the Lambs, The (1991)
+12 Angry Men (1957)
+
+Examples of Low-Rating Movies
+--------------------------------
+Jungle2Jungle (1997)
+Lost Highway (1997)
+Beautician and the Beast, The (1997)
+Crash (1996)
+Event Horizon (1997)
+Cable Guy, The (1996)
+George of the Jungle (1997)
+First Knight (1995)
+Down Periscope (1996)
+Beavis and Butt-head Do America (1996)
+Spawn (1997)
+Batman Forever (1995)

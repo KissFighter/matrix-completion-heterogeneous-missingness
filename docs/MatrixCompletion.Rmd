@@ -1,0 +1,621 @@
+---
+title: "Matrix Completion"
+author: "Yanlin Wang"
+output: 
+  pdf_document:
+    toc: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# A. Homogeneous Missingness Case
+
+considering a **non-convex** scenerio on matrix X. (But it is actually convex on M)
+
+## 1. Define the "true" matrix (Square) 
+
+
+$$M^*=M+E$$
+
+where $M=XX^T$ is **square** (i.e. rows = columns) and $E$ is a random error matrix satisfies $N(0,\sigma^2)$ 
+
+
+
+```{r}
+set.seed(2025)  
+rows <- 300   
+cols <- 2  
+n <- rows * cols
+p <- 0.7
+sigma <- 1e-4
+
+X <- matrix(1:n, rows, cols)
+
+# Compute true low-rank matrix M_star
+M <- X %*% t(X)
+
+# E<- matrix(rnorm(n, mean = 0 ,sd = sigma), 
+#            nrow = rows, ncol = rows)
+
+E<-0
+
+M_star <- M+E
+```
+
+## 2. Define the observation matrix
+
+Model the observed matrix using 
+
+$$M_{obs}=\mathbf{P}_\Omega M^*=A\odot M^*$$
+where 
+
+* $\mathbf{P}_\Omega$ is an operator
+
+* $p$ is the possibility of observe the element,
+
+* $P$ is a constant matrix with element $p$,
+
+* each entry of the matrix $A$ follows ${Bernoulli}(P_{ij})$
+
+* $\odot$ denotes entry-wise product
+
+
+```{r}
+set.seed(2025)  
+# Generate observation prob P
+P <- matrix(p, nrow = rows, ncol = rows)
+A <- matrix(rbinom(rows * rows, size = 1, prob = P), nrow = rows, ncol = rows)
+
+M_obs <- A * M_star
+```
+
+* Notes: here we need to multiply terms for each entry, thus we have entrywise product `*` rather than matrix multiplication `%*%`
+
+
+## 3. Loss function
+
+Define Loss Function
+
+$$Loss=\frac{1}{2p}||\mathbf{P}_\Omega (\hat M-M^{obs})||_F^2=\frac{1}{2p}||A\odot (\hat M-M^{obs})||_F^2$$
+
+
+
+```{r}
+compute_loss <- function(M_hat, A, M_obs) {
+  loss <- (1 / (2 * p)) * (norm(A * (M_hat - M_obs), type = "F"))^2
+  return(loss)
+}
+```
+
+* Notes: here we need to multiply terms for each entry, thus we have inner product `*` rather than matrix multiplication `%*%`
+
+Sometimes, we will need to add a term with coefficient $\lambda$ to penalize. 
+
+
+
+## 4. Gradient Descent 
+
+* Input: $X_0$, $Y_0$
+
+* How to update: 
+
+$$X_{t+1}=X_t-\eta \bigtriangledown_Xf(X_t,Y_t)$$
+
+$$Y_{t+1}=Y_t-\eta \bigtriangledown_Yf(X_t,Y_t)$$
+
+* Key: find the gradient:
+
+$$\bigtriangledown_Xf(X_t,Y_t)=\frac{1}{p}(A\odot (X_tY_t^T-M^{obs})Y_t)$$
+
+$$\bigtriangledown_Yf(X_t,Y_t)=\frac{1}{p}([A\odot (X_tY_t^T-M^{obs})]^TX_t)$$
+
+```{r}
+gradient_descent <- function(X_t, Y_t, A, M_obs, eta, lambda, max_iter, tol = 1e-3) {
+  losses <- numeric(max_iter)  # Store loss values for tracking
+  
+  for (i in 1:max_iter) {
+    M_hat <- X_t %*% t(Y_t)  # Current approximation
+    
+    # Compute gradients
+    grad_X <- (1 / p) * ((A * (M_hat - M_obs)) %*% Y_t + lambda * X_t)
+    grad_Y <- (1 / p) * (t(A * (M_hat - M_obs)) %*% X_t + lambda * Y_t)
+    
+    # Gradient update
+    X_t <- X_t - eta * grad_X
+    Y_t <- Y_t - eta * grad_Y
+    
+    # Compute new loss
+    M_hat_new <- X_t %*% t(Y_t)
+    losses[i] <- compute_loss(M_hat_new, A, M_obs)
+    
+    # Print progress every 5000 iterations
+    if (i %% 5000 == 0) {
+      cat(sprintf("Iteration %d: Loss = %f\n", i, losses[i]))
+    }
+    
+    # Check for early stopping condition, ensuring loss is not NA
+    if (!is.na(losses[i]) && losses[i] < tol) {
+      cat(sprintf("Converged at iteration %d with loss = %f\n", i, losses[i]))
+      break
+    }
+  }
+  
+  return(list(X = X_t, Y = Y_t, final_loss = losses[i], loss_history = losses[1:i]))
+}
+```
+
+
+### 4.1 lambda value
+
+Setting $\lambda=5\sigma\sqrt{np}$, it refers to https://epubs.siam.org/doi/abs/10.1137/19M1290000
+
+
+```{r}
+(lambda= sigma*sqrt(rows*p))
+
+
+C_lambda <- 5
+
+(lambda <- C_lambda *lambda)
+```
+
+### 4.2 Initialization
+
+Initial $X_0$, $Y_0$
+
+$$\hat M_0=X_0Y_0^T$$
+
+here we set $X_0=Y_0$
+
+Start from the ground truth that $X_0=X$, where $XX^T=M$
+
+## 5. Application
+
+```{r}
+GD1 <- gradient_descent(X, X, A, M_obs, 
+                        eta=1e-28 * norm(M, type = "1"), 
+                        lambda=0, max_iter=20, tol = 1e-5)
+
+
+GD1$final_loss
+
+
+plot(GD1$loss_history, type = "l", col = "blue", 
+     xlab = "Iteration", ylab = "Loss", main = "Loss Reduction Over Iterations")
+abline(h=0,col="red",lty=2 )
+```
+
+```{r}
+Estimation<- GD1$X %*% t(GD1$Y)
+Res<-Estimation-M
+Res[1:10, 1:10]
+```
+
+
+## 6. Questions
+
+* Q1. Is initialization step right?
+
+  A: We just assume the initial $X_0$ is $X$ itself, later we can figure out how to deal with the initialization.
+
+* Q2. how to select the appropriate $\eta$, $p$ and the expression of $\lambda$?
+
+  A: For $\eta$ we take $\eta$ scaled with $\| M \|$.  E.g., $\eta = 0.5 *\| M \|_F$. 
+  
+  For lambda, we can actually ignore this part at the beginning.
+
+# B. Heterogneous Missingness Case
+
+```{r}
+set.seed(2025)  
+rows <- 480   
+cols <- 2  
+n <- rows * cols
+sigma <- 1e-4
+
+X <- matrix(1:n, rows, cols)
+
+# Compute true low-rank matrix M_star
+M <- X %*% t(X)
+
+E<- matrix(rnorm(n, mean = 0 ,sd = sigma), nrow = rows, ncol = rows)
+#E<-0
+
+
+M_star <- M+E
+```
+
+
+## 1. Define the function to build the $P$ matrix (Square) 
+
+* Side notes: 
+We are going to change the matrix $P$ using the formula:
+
+$$P=ZBZ^T$$
+
+where 
+
+* $P$ is an  $n \times n$ block matrix with rank $k$ , where $n$ is an integral multiple of  $k$. And $P$ has the structure like this:
+
+$$
+P = \begin{bmatrix}
+B11_{\frac{n}{k}\times \frac{n}{k}} & B12_{\frac{n}{k}\times \frac{n}{k}} & \cdots & B1k_{\frac{n}{k}\times \frac{n}{k}}\\
+B21_{\frac{n}{k}\times \frac{n}{k}} & B22_{\frac{n}{k}\times \frac{n}{k}} & \cdots & B2k_{\frac{n}{k}\times \frac{n}{k}}\\
+\vdots & \vdots  & \vdots \\
+Bk1_{\frac{n}{k}\times \frac{n}{k}} & Bk2_{\frac{n}{k}\times \frac{n}{k}} & \cdots & Bkk_{\frac{n}{k}\times \frac{n}{k}}\\
+\end{bmatrix}
+$$
+
+where $Bij$ is a block, filled by the unique entry $b_{ij}$ in matrix $B$.
+
+* $B$ is a $k \times k$ matrix, show the uniqueness of the matrix $P$.
+
+* $Z$ is a $n \times k$ matrix with a structured block form:
+
+	•	The first column has the first  n/k  entries as 1, with the rest being 0.
+	
+	•	The second column has the next  n/k  entries as 1, with the rest being 0.
+	
+	•	This pattern continues for all  k  columns.
+
+
+
+* r code example:
+
+```{r,attr.output=FALSE}
+B1 <- rbind(c(3,1,1),c(1,3,1),c(1,1,3))
+n <- 12
+n1 = n/3
+n2 = n/3
+n3 = n/3
+K= 3
+Z <- matrix(c(
+  c(rep(1,n1),rep(0,n2),rep(0,n3)),
+  c(rep(0,n1),rep(1,n2),rep(0,n3)),
+  c(rep(0,n1),rep(0,n2),rep(1,n3))
+),n,3
+)
+
+P1 <- Z %*% B1 %*% t(Z)
+```
+
+build the $P$ matrix using this function:
+
+```{r}
+generate_P <- function(k, n, B) {
+  if (n %% k != 0) {
+    stop("n must be an integral multiple of k")
+  }
+  
+  # Construct the Z matrix (n x k)
+  Z <- matrix(0, nrow = n, ncol = k)
+  block_size <- n / k
+  
+  for (i in 1:k) {
+    Z[((i-1)*block_size + 1):(i*block_size), i] <- 1
+  }
+  
+  # Compute P = Z B Z^T
+  P <- Z %*% B %*% t(Z)
+  return(P)
+}
+```
+
+```{r}
+k <- 3
+n <- rows
+B <- rbind(c(0.2,0.1,0.8),c(0.1,0.4,0.5),c(0.6,0.7,0.3))
+
+
+P <- generate_P(k, n, B)
+
+```
+
+## 2. Define the observation matrix
+
+
+$$M_{obs}=\mathbf{P}_\Omega M^*=A\odot M^*$$
+
+where 
+
+* $p$ is the possibility of observe the element,
+
+* $P$ is a matrix with heterogeneous elements.
+
+* each entry of the matrix $A$ follows ${Bernoulli}(P_{ij})$,
+
+```{r}
+A <- matrix(rbinom(rows * rows, size = 1, prob = P), nrow = rows, ncol = rows)
+
+M_obs <- A * M_star
+```
+
+## 3. Loss function
+
+Define Loss Function
+
+$$Loss=\frac{1}{2p_{ij}}||\mathbf{P}_\Omega (\hat M-M^{obs})||_F^2=\frac{1}{2p_{ij}}||A\odot (\hat M-M^{obs})||_F^2$$
+
+Then the key is to get a matrix $P^{\odot -1}$, which means we get the inverse of every entry of the matrix. i.e.
+
+$$P^{\odot -1}= \begin{bmatrix}
+\frac{1}{p_{11}} & \frac{1}{p_{12}} & \cdots & \frac{1}{p_{1n}}\\
+\frac{1}{p_{21}} & \frac{1}{p_{22}} & \cdots & \frac{1}{p_{2n}}\\
+\vdots & \vdots  & \vdots \\
+\frac{1}{p_{n1}} & \frac{1}{p_{n2}} & \cdots & \frac{1}{p_{nn}}\\
+\end{bmatrix}$$
+
+
+Then 
+
+$$Loss=\frac{1}{2}||(P^{\odot -\frac{1}{2}}) \odot A\odot (\hat M-M^{obs})||_F^2$$
+
+```{r}
+P_circ_inv <- 1/P
+
+compute_loss <- function(M_hat, A, M_obs) {
+  loss <- (1 / (2)) * (norm(sqrt(P_circ_inv) * A * (M_hat - M_obs), type = "F"))^2
+  return(loss)
+}
+```
+
+
+## 4. Gradient Descent 
+
+* Input: $X_0$, $Y_0$
+
+* How to update: 
+
+$$X_{t+1}=X_t-\eta \bigtriangledown_Xf(X_t,Y_t)$$
+
+$$Y_{t+1}=Y_t-\eta \bigtriangledown_Yf(X_t,Y_t)$$
+
+* Key: find the gradient:
+
+$$\bigtriangledown_Xf(X_t,Y_t)=(P^{\odot -\frac{1}{2}}) \odot A\odot (X_tY_t^T-M^{obs})Y_t$$
+
+$$\bigtriangledown_Yf(X_t,Y_t)=(P^{\odot -\frac{1}{2}}) \odot[A\odot (X_tY_t^T-M^{obs})]^TX_t$$
+
+
+
+
+```{r}
+gradient_descent <- function(X_t, Y_t, A, M_obs, eta, lambda, max_iter, tol = 1e-3) {
+  losses <- numeric(max_iter)  # Store loss values for tracking
+  
+  for (i in 1:max_iter) {
+    M_hat <- X_t %*% t(Y_t)  # Current approximation
+    
+    # Compute gradients
+    grad_X <- (sqrt(P_circ_inv) * A * (M_hat - M_obs)) %*% Y_t # add brackets
+    grad_Y <- (sqrt(P_circ_inv) * t(A * (M_hat - M_obs))) %*% X_t # add brackets
+    
+    # Gradient update
+    X_t <- X_t - eta * grad_X
+    Y_t <- Y_t - eta * grad_Y
+    
+    # Compute new loss
+    M_hat_new <- X_t %*% t(Y_t)
+    losses[i] <- compute_loss(M_hat_new, A, M_obs)
+    
+    # Print progress every 5000 iterations
+    if (i %% 5000 == 0) {
+      cat(sprintf("Iteration %d: Loss = %f\n", i, losses[i]))
+    }
+    
+    # Check for early stopping condition, ensuring loss is not NA
+    if (!is.na(losses[i]) && losses[i] < tol) {
+      cat(sprintf("Converged at iteration %d with loss = %f\n", i, losses[i]))
+      break
+    }
+  }
+  
+  return(list(X = X_t, Y = Y_t, final_loss = losses[i], loss_history = losses[1:i]))
+}
+```
+
+
+* Side Notes: It seems that R is likely to calculate matrix multiplication  `%*%` first, then it will calculate entrywise product `*`. Then if using 
+
+```{code}
+sqrt(P_circ_inv) * A * (M_hat - M_obs)) %*% Y_t
+```
+
+  The dimension of the matrices don't match! Then we need to add `(` ,  `)` make sure we get the right answer...
+
+
+## 5. Application
+
+
+```{r}
+GD2 <- gradient_descent(X, X, A, M_obs, 
+                        eta=1e-30 * norm(M, type = "1"), 
+                        lambda=0, max_iter=20, tol = 1e-5)
+
+
+GD2$final_loss
+
+
+plot(GD2$loss_history, type = "l", col = "blue", 
+     xlab = "Iteration", ylab = "Loss", main = "Loss Reduction Over Iterations")
+abline(h=0,col="red",lty=2 )
+```
+
+```{r}
+Estimation<- GD2$X %*% t(GD2$Y)
+Res<-Estimation-M
+Res[1:10, 1:10]
+```
+
+# C. Spectral Methods (Initialization X_0 and Y_0)
+
+Previously, we only focus on calculating the GD using the ground truth $X$ (from $M=XX^T$), then the answer will definitely converge.
+
+
+But now we need to use spectral method to determine the initial matrix $X_0$ and $Y_0$
+
+
+$$
+P^{\odot -\frac{1}{2}} \odot A\odot M^{obs}=U\Sigma V^T=\hat X_0\hat Y_0^T
+$$
+
+Since M is a low-rank matrix, with rank r. We will need to get $1^\text{st}$ to $r^\text{th}$ column of $\hat U=U[,1:r]$ and $\hat V=V[,1:r]$, and using the $1^\text{st}$ to $r^\text{th}$ diagonal entries of $\hat\Sigma=\Sigma[1:r]$
+
+$$\hat X_0= \hat U \hat\Sigma^\frac{1}{2}$$
+$$\hat Y_0= \hat V \hat\Sigma^\frac{1}{2}$$
+
+```{r}
+svd_result<- svd(sqrt(P_circ_inv) * A * M_obs)
+
+svd_Sigma<-svd_result$d
+svd_U<-svd_result$u
+svd_V<-svd_result$v
+
+
+library(Matrix)
+r<- rankMatrix(M)[1] 
+
+
+Sigma_hat <- diag(svd_Sigma[1:r])
+U_hat <- svd_U[,1:r]
+V_hat <- svd_V[,1:r]
+
+ini_X<- U_hat %*% sqrt(Sigma_hat)
+ini_Y<- V_hat %*% sqrt(Sigma_hat)
+```
+
+
+```{r}
+GD3 <- gradient_descent(ini_X,ini_Y, A, M_obs, 
+                        eta=1e-17 * norm(M, type = "1"), 
+                        lambda=0, max_iter=5000, tol = 1e-5)
+
+
+GD3$final_loss
+
+
+plot(GD3$loss_history, type = "l", col = "blue", 
+     xlab = "Iteration", ylab = "Loss", main = "Loss Reduction Over Iterations")
+abline(h=0,col="red",lty=2 )
+```
+
+
+
+# D. Estimation of Matrix $P$
+
+Do SVD on A $A=U\Sigma V^T$, then we have $P$ is equal to $\hat U \hat \Sigma \hat V^T$, 
+
+where $\hat U$ is the first $r$ column of the matrix $U$
+
+$\hat \Sigma$ is the first $r$ column of the matrix $\Sigma$
+
+$\hat V$ is the first $r$ column of the matrix $V$
+
+
+```{r}
+svd_result_A<- svd(A)
+
+svd_Sigma_A<-svd_result_A$d
+svd_U_A<-svd_result_A$u
+svd_V_A<-svd_result_A$v
+
+
+library(Matrix)
+r<- rankMatrix(M)[1] 
+
+
+Sigma_hat_A <- diag(svd_Sigma_A[1:r])
+U_hat_A <- svd_U_A[,1:r]
+V_hat_A <- svd_V_A[,1:r]
+
+P_appro<- U_hat_A %*% Sigma_hat_A %*% t(V_hat_A)
+
+P_appro[P_appro > 1] <- 1
+P_appro[P_appro < 0] <- 0
+```
+
+```{r}
+P_appro_circ_inv <- 1/P_appro
+
+compute_loss_P_appro <- function(M_hat, A, M_obs) {
+  loss <- (1 / (2)) * (norm(sqrt(P_appro_circ_inv) * A * (M_hat - M_obs), type = "F"))^2
+  return(loss)
+}
+```
+
+
+```{r}
+gradient_descent_P_appro <- function(X_t, Y_t, A, M_obs, eta, lambda, max_iter, tol = 1e-3) {
+  losses <- numeric(max_iter)  # Store loss values for tracking
+  
+  for (i in 1:max_iter) {
+    M_hat <- X_t %*% t(Y_t)  # Current approximation
+    
+    # Compute gradients
+    grad_X <- (sqrt(P_appro_circ_inv) * A * (M_hat - M_obs)) %*% Y_t # add brackets
+    grad_Y <- (sqrt(P_appro_circ_inv) * t(A * (M_hat - M_obs))) %*% X_t # add brackets
+    
+    # Gradient update
+    X_t <- X_t - eta * grad_X
+    Y_t <- Y_t - eta * grad_Y
+    
+    # Compute new loss
+    M_hat_new <- X_t %*% t(Y_t)
+    losses[i] <- compute_loss_P_appro(M_hat_new, A, M_obs)
+    
+    # Print progress every 5000 iterations
+    if (i %% 5000 == 0) {
+      cat(sprintf("Iteration %d: Loss = %f\n", i, losses[i]))
+    }
+    
+    # Check for early stopping condition, ensuring loss is not NA
+    if (!is.na(losses[i]) && losses[i] < tol) {
+      cat(sprintf("Converged at iteration %d with loss = %f\n", i, losses[i]))
+      break
+    }
+  }
+  
+  return(list(X = X_t, Y = Y_t, final_loss = losses[i], loss_history = losses[1:i]))
+}
+```
+
+```{r}
+svd_result<- svd(sqrt(P_appro_circ_inv) * A * M_obs)
+
+svd_Sigma<-svd_result$d
+svd_U<-svd_result$u
+svd_V<-svd_result$v
+
+
+library(Matrix)
+r<- rankMatrix(M)[1] 
+
+
+Sigma_hat <- diag(svd_Sigma[1:r])
+U_hat <- svd_U[,1:r]
+V_hat <- svd_V[,1:r]
+
+ini_X<- U_hat %*% sqrt(Sigma_hat)
+ini_Y<- V_hat %*% sqrt(Sigma_hat)
+```
+
+
+
+```{r}
+GD4 <- gradient_descent_P_appro(ini_X,ini_Y, A, M_obs, 
+                        eta=1e-17 * norm(M, type = "1"), 
+                        lambda=0, max_iter=5000, tol = 1e-5)
+
+
+GD4$final_loss
+
+
+plot(GD4$loss_history, type = "l", col = "blue", 
+     xlab = "Iteration", ylab = "Loss", main = "Loss Reduction Over Iterations")
+abline(h=0,col="red",lty=2 )
+```
+
+
+

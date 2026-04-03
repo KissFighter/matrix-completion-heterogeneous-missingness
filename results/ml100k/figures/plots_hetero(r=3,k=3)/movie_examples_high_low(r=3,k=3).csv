@@ -1,0 +1,25 @@
+"group","rank","movie_id","title","high_rating_fraction","low_rating_fraction","mean_recovered_rating"
+"High-rating examples",1,318,"Schindler's List (1993)",0.806666666666667,0,4.39713481998653
+"High-rating examples",2,64,"Shawshank Redemption, The (1994)",0.79,0,4.40334886693637
+"High-rating examples",3,169,"Wrong Trousers, The (1993)",0.79,0,4.40242803966389
+"High-rating examples",4,12,"Usual Suspects, The (1995)",0.786666666666667,0,4.34912231995116
+"High-rating examples",5,483,"Casablanca (1942)",0.78,0,4.31546290134081
+"High-rating examples",6,127,"Godfather, The (1972)",0.77,0,4.3473092097604
+"High-rating examples",7,50,"Star Wars (1977)",0.77,0,4.3401522248787
+"High-rating examples",8,603,"Rear Window (1954)",0.76,0,4.30274272696806
+"High-rating examples",9,272,"Good Will Hunting (1997)",0.753333333333333,0,4.30432166034974
+"High-rating examples",10,190,"Henry V (1989)",0.753333333333333,0,4.28410979367537
+"High-rating examples",11,98,"Silence of the Lambs, The (1991)",0.736666666666667,0,4.27132015557007
+"High-rating examples",12,178,"12 Angry Men (1957)",0.733333333333333,0,4.21926029861474
+"Low-rating examples",1,243,"Jungle2Jungle (1997)",0,0.453333333333333,2.06778808430202
+"Low-rating examples",2,324,"Lost Highway (1997)",0.0866666666666667,0.43,2.13674226157946
+"Low-rating examples",3,988,"Beautician and the Beast, The (1997)",0.0166666666666667,0.4,2.21049104117199
+"Low-rating examples",4,325,"Crash (1996)",0.09,0.363333333333333,2.32529634168778
+"Low-rating examples",5,260,"Event Horizon (1997)",0.0133333333333333,0.343333333333333,2.27568453098714
+"Low-rating examples",6,122,"Cable Guy, The (1996)",0,0.313333333333333,2.2514413688255
+"Low-rating examples",7,259,"George of the Jungle (1997)",0.00333333333333333,0.296666666666667,2.37382300981436
+"Low-rating examples",8,720,"First Knight (1995)",0.0533333333333333,0.246666666666667,2.59409675077912
+"Low-rating examples",9,926,"Down Periscope (1996)",0.01,0.24,2.46728860166978
+"Low-rating examples",10,240,"Beavis and Butt-head Do America (1996)",0.0466666666666667,0.24,2.57546646393951
+"Low-rating examples",11,358,"Spawn (1997)",0.01,0.236666666666667,2.49613189428725
+"Low-rating examples",12,29,"Batman Forever (1995)",0.0133333333333333,0.233333333333333,2.49054109078922
