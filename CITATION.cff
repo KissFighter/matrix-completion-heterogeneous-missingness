@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Low-rank Matrix Completion with Heterogeneous Missingness"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Yanlin
+    affiliation: "University of Illinois Urbana-Champaign"
+repository-code: "https://github.com/KissFighter/matrix-completion-heterogeneous-missingness"
+url: "https://github.com/KissFighter/matrix-completion-heterogeneous-missingness"
+license: MIT
+keywords:
+  - matrix completion
+  - heterogeneous missingness
+  - low-rank models
+  - inverse probability weighting
+  - recommender systems

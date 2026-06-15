@@ -1,10 +1,53 @@
-# Matrix Completion Project
+# Low-rank Matrix Completion with Heterogeneous Missingness
 
 This repository contains research code for matrix completion experiments, including:
 
 - MovieLens 100K real-data experiments (homogeneous vs heterogeneous missingness)
 - Numerical simulation pipelines (`src/simulation/`)
 - Plotting and report generation scripts
+
+## Project Materials
+
+- [Presentation slides](docs/low-rank-matrix-completion-with-heterogeneous-missingness-slides.pdf)
+
+The slides summarize the motivation, weighted low-rank method, numerical
+simulations, MovieLens 100K analysis, and current limitations.
+
+## Citation
+
+GitHub-compatible citation metadata is available in
+[`CITATION.cff`](CITATION.cff). A plain BibTeX entry is:
+
+```bibtex
+@software{wang2026matrixcompletion,
+  author = {Yanlin Wang},
+  title = {Low-rank Matrix Completion with Heterogeneous Missingness},
+  year = {2026},
+  url = {https://github.com/KissFighter/matrix-completion-heterogeneous-missingness}
+}
+```
+
+## Requirements
+
+The numerical simulation pipeline uses base R. The MovieLens and plotting
+workflows additionally use the following packages:
+
+```r
+install.packages(c(
+  "Matrix",
+  "Rcpp",
+  "RcppArmadillo",
+  "dplyr",
+  "ggplot2",
+  "ggpubr",
+  "ggrepel",
+  "scales",
+  "stringr",
+  "tidyr"
+))
+```
+
+The repository has been syntax-checked with R 4.4.1.
 
 ## Project Structure
 
@@ -88,6 +131,14 @@ Rscript scripts/collect_metrics.R
 
 ## Notes
 
-- Raw input datasets are stored under `data/raw/`.
+- MovieLens 100K is third-party research data and is not covered by the MIT
+  License. Review [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and the
+  dataset's original terms before use or redistribution.
 - Avoid writing new experiment outputs into the top-level `results/` root directly.
 - Prefer shell-friendly names for new experiment folders (e.g., `r3_k3`, `n500_seed2025`).
+
+## License
+
+The original source code in this repository is available under the
+[MIT License](LICENSE). Third-party datasets and materials retain their own
+terms and are excluded from that license.
